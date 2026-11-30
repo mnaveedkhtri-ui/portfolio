@@ -277,14 +277,15 @@
     }
 
     .hero-spec-panel {
-      background: rgba(10, 12, 16, 0.72);
+      background: rgba(8, 10, 14, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-crisp);
+      border: 1px solid rgba(245, 242, 235, 0.22);
       border-radius: 14px;
       padding: 20px 22px;
       display: grid;
       gap: 14px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
     }
 
     .spec-row {
@@ -1306,7 +1307,7 @@
         </div>
       </div>
 
-      <aside class="hero-spec-panel gsap-in" aria-label="Ontario Engineering Specs">
+      <aside class="hero-spec-panel" aria-label="Ontario Engineering Specs">
         <div class="spec-row">
           <div>
             <span class="spec-idx">01 / MIX STANDARD</span>
@@ -1346,7 +1347,7 @@
         <h2 class="studio-h2">Inspect Every Structural Layer <em>Before You Pour</em></h2>
       </div>
       <p class="studio-desc">
-        Click <strong>Build Sequence</strong> to watch excavation, rebar grid, and pour layers assemble in 3D, or drag <strong>Layer Cutaway</strong> to inspect the full assembly mid-air.
+        Click <strong>Play Pour Sequence</strong> to watch excavation, rebar grid, and pour layers assemble in 3D, or drag <strong>Layer Spread</strong> to inspect the full assembly mid-air.
       </p>
     </div>
 
@@ -2075,20 +2076,39 @@
           }
 
           if (state.preset === 'patio') {
-            // Architectural Cedar Threshold + 2 Poured Steps + Glowing Step Risers (-Z)
-            const step2 = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.58, 0.22, 0.55), curbMat);
-            step2.position.set(0, 0.18, -sz / 2 - 0.28);
-            step2.castShadow = true; step2.receiveShadow = true;
-            siteGroup.add(step2);
+            // Architectural Cedar Deck Threshold + Illuminated Patio Steps + Mullioned Glass Wall (-Z)
+            const landing = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.72, 0.36, 0.52), cedarMat);
+            landing.position.set(0, 0.34, -sz / 2 - 0.16);
+            landing.castShadow = true; landing.receiveShadow = true;
+            siteGroup.add(landing);
 
-            const stepLight = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.52, 0.02, 0.03), windowGlowMat);
-            stepLight.position.set(0, 0.26, -sz / 2);
+            const step1 = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.62, 0.18, 0.42), curbMat);
+            step1.position.set(0, 0.18, -sz / 2 + 0.16);
+            step1.castShadow = true; step1.receiveShadow = true;
+            siteGroup.add(step1);
+
+            const stepLight = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.58, 0.025, 0.03), windowGlowMat);
+            stepLight.position.set(0, 0.27, -sz / 2 + 0.36);
             siteGroup.add(stepLight);
 
-            const glassWall = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.8, 1.4, 0.32), houseMat);
-            glassWall.position.set(0, 0.7, -sz / 2 - 0.72);
-            glassWall.castShadow = true;
-            siteGroup.add(glassWall);
+            const wallBacking = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.9, 1.55, 0.28), houseMat);
+            wallBacking.position.set(0, 0.78, -sz / 2 - 0.56);
+            wallBacking.castShadow = true;
+            siteGroup.add(wallBacking);
+
+            const glassGlow = new THREE.MeshBasicMaterial({ color: 0xf0a85a, transparent: true, opacity: 0.72 });
+            const paneW = (sx * 0.76) / 3;
+            for (let g = 0; g < 3; g++) {
+              const gx = -sx * 0.38 + paneW * (g + 0.5);
+              const pane = new THREE.Mesh(new THREE.BoxGeometry(paneW - 0.08, 1.05, 0.04), glassGlow);
+              pane.position.set(gx, 0.86, -sz / 2 - 0.4);
+              siteGroup.add(pane);
+            }
+
+            const soffit = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.96, 0.08, 0.46), cedarMat);
+            soffit.position.set(0, 1.54, -sz / 2 - 0.48);
+            soffit.castShadow = true;
+            siteGroup.add(soffit);
           }
 
           // Compacted Subgrade Soil Cushion underneath pour footprint
@@ -2297,13 +2317,14 @@
           });
         });
 
-        // Crisp ResizeObserver (prevents canvas clipping during dynamic window resize!)
+        // Crisp ResizeObserver (renders synchronously after resize so WebGL never flashes black!)
         function syncViewportSize() {
           const w = Math.max(260, container.clientWidth);
           const h = Math.max(220, container.clientHeight);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h, false);
+          renderer.render(scene, camera);
         }
         syncViewportSize();
         if (window.ResizeObserver) {
@@ -2339,9 +2360,9 @@
           rebarGroup.scale.set(animState.rebarScale, 1, animState.rebarScale);
           slabGroup.scale.y = animState.slabScaleY;
 
-          rebarGroup.position.y = ex * 0.72;
-          formsGroup.position.y = ex * 0.35;
-          slabGroup.position.y = ex * 1.55;
+          rebarGroup.position.y = ex * 0.98;
+          formsGroup.position.y = ex * 0.36;
+          slabGroup.position.y = ex * 2.15;
 
           if (state.laserOn) {
             laserBar.position.set(0, 0.18 + markers.gravelH + markers.slabH + slabGroup.position.y + 0.08, Math.sin(tClock * 1.4) * (markers.sz * 0.48));
@@ -2352,9 +2373,9 @@
           renderer.render(scene, camera);
 
           const isSmall = container.clientWidth < 540;
-          placePin(pinSlab, new THREE.Vector3(-markers.sx * 0.35, 0.18 + markers.gravelH + markers.slabH + slabGroup.position.y + 0.04, 0), !isSmall);
-          placePin(pinRebar, new THREE.Vector3(markers.sx * 0.38, 0.18 + markers.gravelH + markers.slabH * 0.45 + rebarGroup.position.y + 0.06, markers.sz * 0.22), !isSmall && state.rebar && ex > 0.15);
-          placePin(pinGravel, new THREE.Vector3(markers.sx * 0.42, 0.18 + markers.gravelH, -markers.sz * 0.35), !isSmall && state.gravel && ex > 0.15);
+          placePin(pinSlab, new THREE.Vector3(-markers.sx * 0.28, 0.18 + markers.gravelH + markers.slabH + slabGroup.position.y + 0.08, -markers.sz * 0.22), !isSmall);
+          placePin(pinRebar, new THREE.Vector3(-markers.sx * 0.54, 0.18 + markers.gravelH + markers.slabH * 0.45 + rebarGroup.position.y + 0.06, markers.sz * 0.42), !isSmall && state.rebar && ex > 0.15);
+          placePin(pinGravel, new THREE.Vector3(markers.sx * 0.54, 0.18 + markers.gravelH * 0.65, markers.sz * 0.42), !isSmall && state.gravel && ex > 0.15);
         }
         tick();
       }
