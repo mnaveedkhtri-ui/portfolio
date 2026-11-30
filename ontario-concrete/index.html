@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontario Concrete Volume &amp; Job-Cost Estimator | GTA Crew Spec Tool</title>
+  <meta name="description" content="Interactive 3D Ontario concrete yardage, cubic metre ready-mix, rebar, gravel sub-base, and CAD job-cost estimator built for concrete contractors in Ontario." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-quarry: #efeae1;
+      --bg-surface: #f8f6f2;
+      --bg-panel: #ffffff;
+      --bg-dark: #15181c;
+      --bg-dark-elev: #1e2329;
+      --ink-main: #15181c;
+      --ink-muted: #5b626c;
+      --ink-subtle: #808792;
+      --border-hair: rgba(21, 24, 28, 0.11);
+      --border-strong: rgba(21, 24, 28, 0.22);
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --shadow-card: 0 18px 42px -18px rgba(21, 24, 28, 0.14), 0 2px 6px rgba(21, 24, 28, 0.05);
+      --shadow-float: 0 26px 60px -20px rgba(15, 18, 22, 0.35);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-display: 'Barlow Condensed', system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      background-color: var(--bg-quarry);
+      background-image:
+        linear-gradient(to right, rgba(21, 24, 28, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 24, 28, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .top-utility {
+      background: var(--bg-dark);
+      color: #d6dae0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .top-utility-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #f3f4f6;
+    }
+
+    .spec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber-bright);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+      flex-shrink: 0;
+    }
+
+    .utility-right {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-hair);
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(21, 24, 28, 0.18);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.4vw, 52px);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--ink-main);
+    }
+
+    .hero-sub {
+      margin: 10px 0 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 620px;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metric-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(21, 24, 28, 0.05);
+    }
+
+    .metric-chip-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-bottom: 2px;
+    }
+
+    .metric-chip-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 16px 22px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .panel-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: rgba(21, 24, 28, 0.06);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .section-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      color: var(--ink-main);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .preset-btn.active {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-color: var(--bg-dark);
+      box-shadow: 0 8px 18px -6px rgba(21, 24, 28, 0.35);
+    }
+
+    .preset-name {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+
+    .preset-dims {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      opacity: 0.72;
+    }
+
+    .slider-group {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .slider-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      transition: border-color 0.15s ease;
+    }
+
+    .slider-row:focus-within {
+      border-color: var(--amber);
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .slider-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .slider-sub {
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+    }
+
+    .num-input {
+      width: 58px;
+      border: 0;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--ink-main);
+      background: transparent;
+    }
+
+    .num-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #dad5cb;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      border: 3px solid var(--amber-bright);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+      cursor: grabbing;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      border: 3px solid var(--amber-bright);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      cursor: grab;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .finish-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 10px 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: inset 0 0 0 1px var(--amber);
+    }
+
+    .seg-title {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .seg-rate {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .toggle-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .toggle-cost {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .rate-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-hair);
+    }
+
+    .mini-field {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+    }
+
+    .mini-field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+
+    .mini-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-input-row input, .mini-input-row select {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-main);
+      outline: none;
+    }
+
+    .right-col {
+      display: grid;
+      gap: 20px;
+      position: sticky;
+      top: 18px;
+    }
+
+    /* 3D Interactive Stage */
+    .stage-card {
+      background: var(--bg-dark);
+      color: #f9fafb;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .stage-head {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d1d5db;
+    }
+
+    .view-pills {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .view-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #d1d5db;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .view-pill.active {
+      background: var(--amber);
+      border-color: var(--amber-bright);
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.08), transparent 62%),
+        linear-gradient(180deg, #161a20 0%, #101317 100%);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #slabCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hud-bl {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: rgba(229, 231, 235, 0.65);
+      pointer-events: none;
+      background: rgba(17, 20, 24, 0.72);
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .canvas-hud-tr {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber-bright);
+      pointer-events: none;
+      background: rgba(17, 20, 24, 0.78);
+      padding: 5px 9px;
+      border-radius: 5px;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    /* KPI Strip inside Dark Stage */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--bg-dark-elev);
+    }
+
+    .kpi-cell {
+      padding: 14px 15px;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.2s ease;
+    }
+
+    .kpi-cell:last-child {
+      border-right: 0;
+    }
+
+    .kpi-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-val.accent {
+      color: var(--amber-bright);
+    }
+
+    .kpi-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    /* Quote Breakdown & Lead Capture */
+    .quote-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease;
+    }
+
+    .quote-header {
+      padding: 18px 22px;
+      background: linear-gradient(135deg, #16191e 0%, #222831 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quote-price-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .quote-price {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quote-cad {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--amber-bright);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .quote-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .quote-breakdown {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .line-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .line-row strong {
+      font-family: var(--font-mono);
+      color: var(--ink-main);
+      font-weight: 600;
+    }
+
+    .line-row.total-row {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hair);
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    .short-load-alert {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      font-size: 12px;
+      color: #92400e;
+      display: none;
+    }
+
+    .short-load-alert.visible {
+      display: block;
+    }
+
+    /* Homeowner Instant Lead Capture */
+    .lead-box {
+      padding: 20px 22px;
+      background: var(--bg-surface);
+    }
+
+    .lead-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lead-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .lead-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .lead-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .lead-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .lead-input:focus {
+      border-color: var(--amber);
+    }
+
+    .lead-submit {
+      grid-column: 1 / -1;
+      appearance: none;
+      border: 0;
+      background: var(--amber);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -8px rgba(217, 119, 6, 0.55);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .lead-submit:hover {
+      background: #b45309;
+      transform: translateY(-1px);
+    }
+
+    .footer-agency-strip {
+      margin-top: 28px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-agency-strip strong {
+      color: var(--ink-main);
+    }
+
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      color: var(--ink-main);
+    }
+
+    /* Lead Payload Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 18, 22, 0.68);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      background: var(--bg-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      border: 0;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-note {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .sms-preview {
+      background: #111418;
+      color: #e5e7eb;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+      padding: 15px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-ok {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      background: var(--bg-dark);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .right-col {
+        position: static;
+      }
+      .preset-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 18px 14px 42px;
+      }
+      .panel-body, .quote-breakdown, .lead-box {
+        padding: 16px;
+      }
+      .preset-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .finish-grid, .two-col, .rate-bar, .lead-form {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .canvas-wrap {
+        height: 255px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-utility">
+    <div class="top-utility-inner">
+      <div class="spec-pill">
+        <span class="spec-dot"></span>
+        <span>Ontario Concrete Spec v2.6 | CSA A23.1 C2 Air-Entrained Exterior Mix</span>
+      </div>
+      <div class="utility-right">Imperial (yd3) + Metric Ready-Mix (m3) | 13% ON HST</div>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="hero-bar">
+      <div>
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M3 8.5L12 4L21 8.5V15.5L12 20L3 15.5V8.5Z" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M3 8.5L12 13L21 8.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M12 13V20" stroke="#FFFFFF" stroke-width="1.7"/>
+            </svg>
+          </div>
+          <span class="eyebrow">Ontario Ready-Mix &amp; Flatwork Calculator</span>
+        </div>
+        <h1 class="hero-title">Slab Volume &amp; Job-Cost Estimator</h1>
+        <p class="hero-sub">Interactive 3D pour sizing, ready-mix cubic metres (m3) and cubic yards, 10M rebar &amp; clear stone base, and instant homeowner quote capture for GTA and Ontario crews.</p>
+      </div>
+      <div class="hero-badges">
+        <div class="metric-chip">
+          <span class="metric-chip-label">Mix Standard</span>
+          <span class="metric-chip-val">32 MPa C2 Exterior</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-chip-label">Tax Region</span>
+          <span class="metric-chip-val">Ontario 13% HST</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- LEFT: SPECIFICATIONS -->
+      <section class="panel" aria-label="Pour dimensions and material specifications">
+        <div class="panel-head">
+          <h2 class="panel-title">1. Slab &amp; Crew Specs</h2>
+          <span class="panel-tag">GTA / Ontario CAD</span>
+        </div>
+
+        <div class="panel-body">
+          <span class="section-label">Quick Trade Presets</span>
+          <div class="preset-grid" role="group" aria-label="Job type presets">
+            <button type="button" class="preset-btn active" data-preset="driveway">
+              <span class="preset-name">2-Car Driveway</span>
+              <span class="preset-dims">20 x 24 ft @ 5"</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="patio">
+              <span class="preset-name">Back Patio</span>
+              <span class="preset-dims">14 x 18 ft @ 4"</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="garage">
+              <span class="preset-name">Garage Pad</span>
+              <span class="preset-dims">22 x 22 ft @ 6"</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="walkway">
+              <span class="preset-name">Sidewalk</span>
+              <span class="preset-dims">4 x 36 ft @ 4"</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="hot_tub">
+              <span class="preset-name">Spa / Shed</span>
+              <span class="preset-dims">12 x 12 ft @ 6"</span>
+            </button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <div class="slider-top">
+                <label class="slider-label" for="lengthInput">Length <span class="slider-sub">(front to back)</span></label>
+                <div class="num-input-wrap">
+                  <input class="num-input" id="lengthInput" type="number" min="4" max="80" step="1" value="24" />
+                  <span class="num-unit">ft</span>
+                </div>
+              </div>
+              <input id="lengthRange" type="range" min="4" max="80" step="1" value="24" aria-label="Length in feet" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label class="slider-label" for="widthInput">Width <span class="slider-sub">(side to side)</span></label>
+                <div class="num-input-wrap">
+                  <input class="num-input" id="widthInput" type="number" min="3" max="60" step="1" value="20" />
+                  <span class="num-unit">ft</span>
+                </div>
+              </div>
+              <input id="widthRange" type="range" min="3" max="60" step="1" value="20" aria-label="Width in feet" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label class="slider-label" for="thickInput">Slab Depth <span class="slider-sub">(4" walk, 5-6" drive)</span></label>
+                <div class="num-input-wrap">
+                  <input class="num-input" id="thickInput" type="number" min="3.5" max="14" step="0.5" value="5" />
+                  <span class="num-unit">in</span>
+                </div>
+              </div>
+              <input id="thickRange" type="range" min="3.5" max="14" step="0.5" value="5" aria-label="Thickness in inches" />
+            </div>
+          </div>
+
+          <span class="section-label">Concrete Surface Finish</span>
+          <div class="finish-grid" role="group" aria-label="Surface finish">
+            <button type="button" class="seg-btn active" data-finish="broom">
+              <span class="seg-title">Broom Finish</span>
+              <span class="seg-rate">$13.50 / sq ft base</span>
+            </button>
+            <button type="button" class="seg-btn" data-finish="exposed">
+              <span class="seg-title">Exposed Aggregate</span>
+              <span class="seg-rate">$17.50 / sq ft base</span>
+            </button>
+            <button type="button" class="seg-btn" data-finish="stamped">
+              <span class="seg-title">Stamped Pattern</span>
+              <span class="seg-rate">$22.00 / sq ft base</span>
+            </button>
+          </div>
+
+          <span class="section-label">Site Prep &amp; Reinforcement</span>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span class="toggle-left">
+                <input type="checkbox" id="chkRebar" checked />
+                <span class="toggle-name">10M Steel Rebar Grid (16" O.C.)</span>
+              </span>
+              <span class="toggle-cost">+$2.25 / sq ft</span>
+            </label>
+            <label class="toggle-item">
+              <span class="toggle-left">
+                <input type="checkbox" id="chkGravel" checked />
+                <span class="toggle-name">6" Compacted 3/4" Clear Gravel Base</span>
+              </span>
+              <span class="toggle-cost">+$1.85 / sq ft</span>
+            </label>
+            <label class="toggle-item">
+              <span class="toggle-left">
+                <input type="checkbox" id="chkSealer" checked />
+                <span class="toggle-name">Control Saw-Cuts + Acrylic UV Sealer</span>
+              </span>
+              <span class="toggle-cost">+$1.15 / sq ft</span>
+            </label>
+          </div>
+
+          <div class="rate-bar">
+            <div class="mini-field">
+              <label for="wasteSelect">Spillage / Over-Excavation Buffer</label>
+              <div class="mini-input-row">
+                <select id="wasteSelect">
+                  <option value="5">+5% Tight Formwork</option>
+                  <option value="10" selected>+10% Standard Buffer</option>
+                  <option value="15">+15% Uneven Subgrade</option>
+                </select>
+              </div>
+            </div>
+            <div class="mini-field">
+              <label for="readyMixRate">Ready-Mix Supply ($ CAD / m3)</label>
+              <div class="mini-input-row">
+                <span>$</span>
+                <input id="readyMixRate" type="number" min="160" max="420" step="5" value="255" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: 3D MODEL + ESTIMATE + LEAD CAPTURE -->
+      <div class="right-col">
+        <section class="stage-card" aria-label="Interactive 3D Concrete Slab Model">
+          <div class="stage-head">
+            <span class="stage-title">Live 3D Pour Geometry (Drag to Orbit)</span>
+            <div class="view-pills">
+              <button type="button" class="view-pill active" data-view="orbit">3D Orbit</button>
+              <button type="button" class="view-pill" data-view="top">Top Plan</button>
+              <button type="button" class="view-pill" data-view="side">Section</button>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="slabCanvas"></canvas>
+            <div class="canvas-hud-tr" id="hudDim">24' x 20' x 5.0"</div>
+            <div class="canvas-hud-bl">Drag to rotate model | Rebar &amp; base layer live</div>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">Ready-Mix Order</span>
+              <span class="kpi-val accent" id="outM3">6.22 m3</span>
+              <span class="kpi-sub" id="outYd3">8.14 yd3 (incl. buffer)</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Slab Area</span>
+              <span class="kpi-val" id="outArea">480 sq ft</span>
+              <span class="kpi-sub" id="outPerimeter">88 lin ft forms</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Rebar / Base</span>
+              <span class="kpi-val" id="outRebar">760 lin ft</span>
+              <span class="kpi-sub" id="outGravel">11.4 tons 3/4" stone</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">80lb Bag Equiv.</span>
+              <span class="kpi-val" id="outBags">366 bags</span>
+              <span class="kpi-sub" id="outTrucks">1 mixer load</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="quote-card" id="quoteCard" aria-label="Estimated CAD Breakdown and Lead Capture">
+          <div class="quote-header">
+            <div>
+              <span class="quote-price-label">Estimated Turnkey Job Total (Incl. 13% HST)</span>
+              <div>
+                <span class="quote-price" id="outTotal">$10,165</span>
+                <span class="quote-cad">CAD</span>
+              </div>
+            </div>
+            <div class="quote-actions">
+              <button type="button" class="btn-ghost" id="btnCopySpec">Copy Spec Sheet</button>
+            </div>
+          </div>
+
+          <div class="quote-breakdown">
+            <div class="line-row">
+              <span>Ready-Mix Concrete Supply (<span id="lblM3">6.22 m3</span>)</span>
+              <strong id="costMix">$1,586</strong>
+            </div>
+            <div class="line-row">
+              <span>Forming, Pour &amp; <span id="lblFinish">Broom Finish</span> Labor</span>
+              <strong id="costLabor">$6,480</strong>
+            </div>
+            <div class="line-row">
+              <span>Site Prep, Rebar &amp; Sealer Add-ons</span>
+              <strong id="costAddons">$2,520</strong>
+            </div>
+            <div class="line-row">
+              <span>Ontario HST (13%)</span>
+              <strong id="costHst">$1,376</strong>
+            </div>
+            <div class="line-row total-row">
+              <span>Turnkey Range (+/-10% site access)</span>
+              <strong id="outRange">$9,150 - $11,180 CAD</strong>
+            </div>
+            <div class="short-load-alert" id="shortLoadAlert">
+              Short-load note: Orders under 4.0 m3 in Ontario typically incur a $195 ready-mix minimum load fee (included above).
+            </div>
+          </div>
+
+          <div class="lead-box">
+            <div class="lead-title-row">
+              <h3 class="lead-title">Lock This Spec &amp; Request Site Check</h3>
+              <span class="lead-pill">Instant Crew Lead Preview</span>
+            </div>
+            <form class="lead-form" id="leadForm">
+              <input class="lead-input" id="leadName" type="text" placeholder="Homeowner / Client Name" required />
+              <input class="lead-input" id="leadPhone" type="tel" placeholder="Phone (e.g. 905-555-0148)" required />
+              <input class="lead-input" id="leadPostal" type="text" placeholder="City or Postal Code (e.g. Oakville L6H)" required />
+              <select class="lead-input" id="leadTimeline">
+                <option value="This month">Target: Next 2-4 Weeks</option>
+                <option value="Spring booking">Target: Spring Pour Slot</option>
+                <option value="Urgent repair">Target: Urgent / ASAP</option>
+              </select>
+              <button type="submit" class="lead-submit">Send Estimate &amp; Preview Instant Lead Alert</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="footer-agency-strip">
+      <div><strong>Agency White-Label Ready:</strong> Connect any contractor domain, custom pricing matrix, SMS alerts, or GoHighLevel / HubSpot webhook in 24h.</div>
+      <span class="mono-tag">Zero-Backend Fast Load | Mobile Touch 3D</span>
+    </div>
+  </main>
+
+  <!-- Lead Webhook Preview Modal -->
+  <div class="modal-backdrop" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Instant Contractor SMS / CRM Lead Payload</h3>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">This is the exact pre-qualified job spec dispatched to the contractor's phone or CRM when a homeowner submits the calculator on their site:</p>
+        <div class="sms-preview" id="smsPreview"></div>
+        <button type="button" class="modal-ok" id="btnDoneModal">Done &amp; Back to Calculator</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        driveway: { length: 24, width: 20, thick: 5, finish: 'broom', rebar: true, gravel: true, sealer: true },
+        patio: { length: 18, width: 14, thick: 4, finish: 'exposed', rebar: true, gravel: true, sealer: true },
+        garage: { length: 22, width: 22, thick: 6, finish: 'broom', rebar: true, gravel: true, sealer: true },
+        walkway: { length: 36, width: 4, thick: 4, finish: 'broom', rebar: false, gravel: true, sealer: true },
+        hot_tub: { length: 12, width: 12, thick: 6, finish: 'stamped', rebar: true, gravel: true, sealer: true }
+      };
+
+      const FINISH_RATES = {
+        broom: { label: 'Broom Finish', rate: 13.5 },
+        exposed: { label: 'Exposed Aggregate', rate: 17.5 },
+        stamped: { label: 'Stamped Pattern', rate: 22.0 }
+      };
+
+      const state = {
+        length: 24,
+        width: 20,
+        thick: 5,
+        finish: 'broom',
+        rebar: true,
+        gravel: true,
+        sealer: true,
+        wastePct: 10,
+        readyMixRate: 255
+      };
+
+      // DOM refs
+      const lengthInput = document.getElementById('lengthInput');
+      const lengthRange = document.getElementById('lengthRange');
+      const widthInput = document.getElementById('widthInput');
+      const widthRange = document.getElementById('widthRange');
+      const thickInput = document.getElementById('thickInput');
+      const thickRange = document.getElementById('thickRange');
+      const chkRebar = document.getElementById('chkRebar');
+      const chkGravel = document.getElementById('chkGravel');
+      const chkSealer = document.getElementById('chkSealer');
+      const wasteSelect = document.getElementById('wasteSelect');
+      const readyMixRateInput = document.getElementById('readyMixRate');
+
+      const outM3 = document.getElementById('outM3');
+      const outYd3 = document.getElementById('outYd3');
+      const outArea = document.getElementById('outArea');
+      const outPerimeter = document.getElementById('outPerimeter');
+      const outRebar = document.getElementById('outRebar');
+      const outGravel = document.getElementById('outGravel');
+      const outBags = document.getElementById('outBags');
+      const outTrucks = document.getElementById('outTrucks');
+      const outTotal = document.getElementById('outTotal');
+      const lblM3 = document.getElementById('lblM3');
+      const lblFinish = document.getElementById('lblFinish');
+      const costMix = document.getElementById('costMix');
+      const costLabor = document.getElementById('costLabor');
+      const costAddons = document.getElementById('costAddons');
+      const costHst = document.getElementById('costHst');
+      const outRange = document.getElementById('outRange');
+      const shortLoadAlert = document.getElementById('shortLoadAlert');
+      const hudDim = document.getElementById('hudDim');
+
+      let latestSummary = null;
+
+      function fmtCAD(n) {
+        return '$' + Math.round(n).toLocaleString('en-CA');
+      }
+
+      function computeSpec() {
+        const area = state.length * state.width;
+        const perimeter = 2 * (state.length + state.width);
+        const netCuFt = area * (state.thick / 12);
+        const netYd3 = netCuFt / 27;
+        const grossYd3 = netYd3 * (1 + state.wastePct / 100);
+        const grossM3 = grossYd3 * 0.764555;
+        const bags80 = Math.ceil(grossYd3 * 45);
+        const trucks = Math.max(1, Math.ceil(grossM3 / 8));
+
+        const rebarLinFt = state.rebar ? Math.ceil((state.length * (Math.floor(state.width / 1.33) + 1) + state.width * (Math.floor(state.length / 1.33) + 1)) * 1.08) : 0;
+        const gravelTons = state.gravel ? +(area * 0.5 * (1 / 27) * 1.48).toFixed(1) : 0;
+
+        const shortLoadFee = grossM3 < 4.0 ? 195 : 0;
+        const mixCost = grossM3 * state.readyMixRate + shortLoadFee;
+        const finishCfg = FINISH_RATES[state.finish];
+        const laborCost = area * finishCfg.rate;
+
+        let addonsRate = 0;
+        if (state.rebar) addonsRate += 2.25;
+        if (state.gravel) addonsRate += 1.85;
+        if (state.sealer) addonsRate += 1.15;
+        const addonsCost = area * addonsRate;
+
+        const subtotal = mixCost + laborCost + addonsCost;
+        const hst = subtotal * 0.13;
+        const total = subtotal + hst;
+        const lowRange = Math.round((total * 0.9) / 10) * 10;
+        const highRange = Math.round((total * 1.1) / 10) * 10;
+
+        latestSummary = {
+          area, perimeter, grossYd3, grossM3, bags80, trucks,
+          rebarLinFt, gravelTons, shortLoadFee, mixCost, laborCost,
+          addonsCost, subtotal, hst, total, lowRange, highRange,
+          finishLabel: finishCfg.label
+        };
+
+        outM3.textContent = grossM3.toFixed(2) + ' m3';
+        outYd3.textContent = grossYd3.toFixed(2) + ' yd3 (+' + state.wastePct + '%)';
+        outArea.textContent = area.toLocaleString('en-CA') + ' sq ft';
+        outPerimeter.textContent = perimeter + ' lin ft forms';
+        outRebar.textContent = state.rebar ? rebarLinFt.toLocaleString('en-CA') + ' lin ft' : 'None selected';
+        outGravel.textContent = state.gravel ? gravelTons + ' tons 3/4" stone' : 'No gravel base';
+        outBags.textContent = bags80.toLocaleString('en-CA') + ' bags';
+        outTrucks.textContent = trucks === 1 ? '1 ready-mix truck' : trucks + ' ready-mix loads';
+
+        outTotal.textContent = fmtCAD(total);
+        lblM3.textContent = grossM3.toFixed(2) + ' m3';
+        lblFinish.textContent = finishCfg.label;
+        costMix.textContent = fmtCAD(mixCost);
+        costLabor.textContent = fmtCAD(laborCost);
+        costAddons.textContent = fmtCAD(addonsCost);
+        costHst.textContent = fmtCAD(hst);
+        outRange.textContent = fmtCAD(lowRange) + ' - ' + fmtCAD(highRange) + ' CAD';
+        shortLoadAlert.classList.toggle('visible', grossM3 < 4.0);
+        hudDim.textContent = state.length + "' x " + state.width + "' x " + state.thick.toFixed(1) + '"';
+      }
+
+      // Sync range & numeric inputs
+      function bindPair(numEl, rangeEl, key, min, max) {
+        function updateVal(val) {
+          const v = Math.min(max, Math.max(min, parseFloat(val) || min));
+          state[key] = v;
+          numEl.value = v;
+          rangeEl.value = v;
+          clearActivePreset();
+          computeSpec();
+        }
+        rangeEl.addEventListener('input', () => updateVal(rangeEl.value));
+        numEl.addEventListener('input', () => {
+          const parsed = parseFloat(numEl.value);
+          if (!isNaN(parsed) && parsed >= min && parsed <= max) {
+            state[key] = parsed;
+            rangeEl.value = parsed;
+            clearActivePreset();
+            computeSpec();
+          }
+        });
+        numEl.addEventListener('blur', () => updateVal(numEl.value));
+      }
+
+      function clearActivePreset() {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      }
+
+      bindPair(lengthInput, lengthRange, 'length', 4, 80);
+      bindPair(widthInput, widthRange, 'width', 3, 60);
+      bindPair(thickInput, thickRange, 'thick', 3.5, 14);
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.length = p.length; lengthInput.value = p.length; lengthRange.value = p.length;
+          state.width = p.width; widthInput.value = p.width; widthRange.value = p.width;
+          state.thick = p.thick; thickInput.value = p.thick; thickRange.value = p.thick;
+          state.finish = p.finish;
+          document.querySelectorAll('.seg-btn').forEach(s => s.classList.toggle('active', s.dataset.finish === p.finish));
+          state.rebar = p.rebar; chkRebar.checked = p.rebar;
+          state.gravel = p.gravel; chkGravel.checked = p.gravel;
+          state.sealer = p.sealer; chkSealer.checked = p.sealer;
+          computeSpec();
+        });
+      });
+
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.finish = btn.dataset.finish;
+          computeSpec();
+        });
+      });
+
+      chkRebar.addEventListener('change', () => { state.rebar = chkRebar.checked; computeSpec(); });
+      chkGravel.addEventListener('change', () => { state.gravel = chkGravel.checked; computeSpec(); });
+      chkSealer.addEventListener('change', () => { state.sealer = chkSealer.checked; computeSpec(); });
+      wasteSelect.addEventListener('change', () => { state.wastePct = parseFloat(wasteSelect.value); computeSpec(); });
+      readyMixRateInput.addEventListener('input', () => {
+        const v = parseFloat(readyMixRateInput.value);
+        if (!isNaN(v) && v >= 100) { state.readyMixRate = v; computeSpec(); }
+      });
+
+      // Clipboard spec copy
+      const btnCopySpec = document.getElementById('btnCopySpec');
+      btnCopySpec.addEventListener('click', () => {
+        if (!latestSummary) return;
+        const txt = [
+          'ONTARIO CONCRETE JOB SPEC',
+          `Dimensions: ${state.length} ft x ${state.width} ft x ${state.thick} in (${latestSummary.area} sq ft)`,
+          `Ready-Mix: ${latestSummary.grossM3.toFixed(2)} m3 / ${latestSummary.grossYd3.toFixed(2)} yd3 (+${state.wastePct}% buffer)`,
+          `Finish: ${latestSummary.finishLabel}`,
+          `Rebar (10M): ${state.rebar ? latestSummary.rebarLinFt + ' lin ft' : 'No'} | Gravel: ${state.gravel ? latestSummary.gravelTons + ' tons' : 'No'}`,
+          `Est. Total (incl. 13% ON HST): ${fmtCAD(latestSummary.total)} CAD (${fmtCAD(latestSummary.lowRange)} - ${fmtCAD(latestSummary.highRange)})`
+        ].join('\n');
+        navigator.clipboard?.writeText(txt).then(() => {
+          btnCopySpec.textContent = 'Spec Copied';
+          setTimeout(() => { btnCopySpec.textContent = 'Copy Spec Sheet'; }, 1800);
+        }).catch(() => {});
+      });
+
+      // Lead capture preview modal
+      const leadForm = document.getElementById('leadForm');
+      const leadModal = document.getElementById('leadModal');
+      const smsPreview = document.getElementById('smsPreview');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const btnDoneModal = document.getElementById('btnDoneModal');
+
+      leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!latestSummary) return;
+        const name = document.getElementById('leadName').value.trim();
+        const phone = document.getElementById('leadPhone').value.trim();
+        const postal = document.getElementById('leadPostal').value.trim();
+        const timeline = document.getElementById('leadTimeline').value;
+
+        smsPreview.textContent =
+`[NEW ONTARIO CONCRETE LEAD]
+Client: ${name}
+Phone: ${phone}
+Location: ${postal}
+Timeline: ${timeline}
+
+--- JOB SPEC ---
+Size: ${state.length}' x ${state.width}' x ${state.thick}" (${latestSummary.area} sq ft)
+Ready-Mix: ${latestSummary.grossM3.toFixed(2)} m3 (${latestSummary.grossYd3.toFixed(2)} yd3)
+Finish: ${latestSummary.finishLabel}
+Rebar: ${state.rebar ? 'Yes (10M)' : 'No'} | Gravel Base: ${state.gravel ? 'Yes (6")' : 'No'}
+Est. Budget Shown: ${fmtCAD(latestSummary.lowRange)} - ${fmtCAD(latestSummary.highRange)} CAD (incl. HST)`;
+
+        leadModal.classList.add('open');
+      });
+
+      function closeModal() { leadModal.classList.remove('open'); }
+      btnCloseModal.addEventListener('click', closeModal);
+      btnDoneModal.addEventListener('click', closeModal);
+      leadModal.addEventListener('click', (e) => { if (e.target === leadModal) closeModal(); });
+
+      // ================================================================
+      // 3D INTERACTIVE CANVAS SLAB ENGINE (Smooth Damped Spring Physics)
+      // ================================================================
+      const canvas = document.getElementById('slabCanvas');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const ctx = canvas.getContext('2d');
+
+      const cam = {
+        yaw: -0.62,
+        pitch: 0.56,
+        targetYaw: -0.62,
+        targetPitch: 0.56,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        mode: 'orbit',
+        dispL: 24,
+        dispW: 20,
+        dispT: 5,
+        time: 0
+      };
+
+      document.querySelectorAll('.view-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.view-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          cam.mode = pill.dataset.view;
+          if (cam.mode === 'orbit') { cam.targetYaw = -0.62; cam.targetPitch = 0.56; }
+          if (cam.mode === 'top') { cam.targetYaw = 0.0; cam.targetPitch = 1.48; }
+          if (cam.mode === 'side') { cam.targetYaw = 0.0; cam.targetPitch = 0.14; }
+        });
+      });
+
+      function startDrag(x, y) {
+        cam.dragging = true;
+        cam.lastX = x;
+        cam.lastY = y;
+      }
+      function moveDrag(x, y) {
+        if (!cam.dragging) return;
+        const dx = x - cam.lastX;
+        const dy = y - cam.lastY;
+        cam.lastX = x;
+        cam.lastY = y;
+        cam.targetYaw += dx * 0.0085;
+        cam.targetPitch = Math.max(0.08, Math.min(1.5, cam.targetPitch + dy * 0.0075));
+      }
+      function endDrag() { cam.dragging = false; }
+
+      canvasWrap.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvasWrap.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvasWrap.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvasWrap.addEventListener('touchend', endDrag);
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvasWrap.getBoundingClientRect();
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function project(x, y, z, yaw, pitch, cx, cy, scale) {
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+        // rotate Y
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        // rotate X (pitch)
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP;
+        const dist = 10.5;
+        const persp = dist / (dist + z2 * 0.42);
+        return {
+          x: cx + x1 * scale * persp,
+          y: cy - y2 * scale * persp,
+          z: z2
+        };
+      }
+
+      function drawPoly(pts, fill, stroke, lineW) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 1; ctx.stroke(); }
+      }
+
+      function renderLoop() {
+        cam.time += 0.016;
+        // smooth springs
+        cam.dispL += (state.length - cam.dispL) * 0.14;
+        cam.dispW += (state.width - cam.dispW) * 0.14;
+        cam.dispT += (state.thick - cam.dispT) * 0.14;
+
+        const idleOffset = (!cam.dragging && cam.mode === 'orbit') ? Math.sin(cam.time * 0.85) * 0.045 : 0;
+        cam.yaw += (cam.targetYaw - cam.yaw) * 0.12;
+        cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
+        const activeYaw = cam.yaw + idleOffset;
+
+        const w = canvasWrap.clientWidth;
+        const h = canvasWrap.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Normalize model proportions to fit canvas nicely while remaining visibly responsive to ratio & depth
+        const maxDim = Math.max(cam.dispL, cam.dispW, 18);
+        const scale = Math.min(w, h) * 0.16;
+        const hx = (cam.dispW / maxDim) * 2.25;
+        const hz = (cam.dispL / maxDim) * 2.25;
+        const slabH = 0.16 + (cam.dispT / 14) * 0.44;
+        const gravelH = state.gravel ? 0.19 : 0;
+        const cx = w * 0.5;
+        const cy = h * 0.53;
+
+        // Draw subtle blueprint ground grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        for (let g = -3; g <= 3; g++) {
+          const pA = project(g * 1.1, -gravelH - 0.12, -3.3, activeYaw, cam.pitch, cx, cy, scale);
+          const pB = project(g * 1.1, -gravelH - 0.12, 3.3, activeYaw, cam.pitch, cx, cy, scale);
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          const pC = project(-3.3, -gravelH - 0.12, g * 1.1, activeYaw, cam.pitch, cx, cy, scale);
+          const pD = project(3.3, -gravelH - 0.12, g * 1.1, activeYaw, cam.pitch, cx, cy, scale);
+          ctx.beginPath(); ctx.moveTo(pC.x, pC.y); ctx.lineTo(pD.x, pD.y); ctx.stroke();
+        }
+
+        function drawBox(yBottom, yTop, ex, ez, colors, outline) {
+          const v = [
+            project(-ex, yBottom, -ez, activeYaw, cam.pitch, cx, cy, scale),
+            project( ex, yBottom, -ez, activeYaw, cam.pitch, cx, cy, scale),
+            project( ex, yBottom,  ez, activeYaw, cam.pitch, cx, cy, scale),
+            project(-ex, yBottom,  ez, activeYaw, cam.pitch, cx, cy, scale),
+            project(-ex, yTop,    -ez, activeYaw, cam.pitch, cx, cy, scale),
+            project( ex, yTop,    -ez, activeYaw, cam.pitch, cx, cy, scale),
+            project( ex, yTop,     ez, activeYaw, cam.pitch, cx, cy, scale),
+            project(-ex, yTop,     ez, activeYaw, cam.pitch, cx, cy, scale)
+          ];
+          const faces = [
+            { idx: [0,1,5,4], color: colors.back },
+            { idx: [1,2,6,5], color: colors.right },
+            { idx: [2,3,7,6], color: colors.front },
+            { idx: [3,0,4,7], color: colors.left },
+            { idx: [4,5,6,7], color: colors.top }
+          ];
+          faces.forEach(f => {
+            f.avgZ = f.idx.reduce((acc, i) => acc + v[i].z, 0) / 4;
+          });
+          faces.sort((a, b) => b.avgZ - a.avgZ);
+          faces.forEach(f => {
+            drawPoly(f.idx.map(i => v[i]), f.color, outline, 1);
+          });
+          return v;
+        }
+
+        // 1. Optional 3/4" Gravel Sub-base
+        if (state.gravel) {
+          drawBox(-gravelH, 0, hx + 0.14, hz + 0.14, {
+            top: '#525862',
+            front: '#3a3f47',
+            right: '#2f343b',
+            back: '#282c32',
+            left: '#434952'
+          }, 'rgba(255,255,255,0.09)');
+        }
+
+        // 2. Concrete Finish Colors
+        const finishPalette = {
+          broom:   { top: '#b8bec4', front: '#899098', right: '#70777f', back: '#646b73', left: '#9ba2aa' },
+          exposed: { top: '#b6a897', front: '#877b6d', right: '#6e6459', back: '#5f564d', left: '#988b7c' },
+          stamped: { top: '#9e978e', front: '#756f68', right: '#5e5953', back: '#504c47', left: '#878179' }
+        }[state.finish];
+
+        drawBox(0, slabH, hx, hz, finishPalette, 'rgba(255,255,255,0.22)');
+
+        // 3. Surface detail on top face (saw cuts, stamped tiles, or exposed stone)
+        if (state.sealer || state.finish === 'stamped') {
+          const cutsX = state.finish === 'stamped' ? 4 : 2;
+          const cutsZ = state.finish === 'stamped' ? 4 : 2;
+          ctx.strokeStyle = state.finish === 'stamped' ? 'rgba(25,25,25,0.32)' : 'rgba(40,44,48,0.28)';
+          ctx.lineWidth = state.finish === 'stamped' ? 1.2 : 1;
+          for (let i = 1; i < cutsX; i++) {
+            const x = -hx + (2 * hx * i) / cutsX;
+            const a = project(x, slabH + 0.004, -hz, activeYaw, cam.pitch, cx, cy, scale);
+            const b = project(x, slabH + 0.004, hz, activeYaw, cam.pitch, cx, cy, scale);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          for (let j = 1; j < cutsZ; j++) {
+            const z = -hz + (2 * hz * j) / cutsZ;
+            const a = project(-hx, slabH + 0.004, z, activeYaw, cam.pitch, cx, cy, scale);
+            const b = project(hx, slabH + 0.004, z, activeYaw, cam.pitch, cx, cy, scale);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+
+        // 4. Illuminated Amber 10M Rebar Grid Cutaway Overlay
+        if (state.rebar) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.52)';
+          ctx.lineWidth = 1.25;
+          const gridN = 5;
+          const ry = slabH * 0.56;
+          for (let i = 1; i < gridN; i++) {
+            const x = -hx + (2 * hx * i) / gridN;
+            const a = project(x, ry, -hz + 0.06, activeYaw, cam.pitch, cx, cy, scale);
+            const b = project(x, ry, hz - 0.06, activeYaw, cam.pitch, cx, cy, scale);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          for (let j = 1; j < gridN; j++) {
+            const z = -hz + (2 * hz * j) / gridN;
+            const a = project(-hx + 0.06, ry, z, activeYaw, cam.pitch, cx, cy, scale);
+            const b = project(hx - 0.06, ry, z, activeYaw, cam.pitch, cx, cy, scale);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+
+        // 5. Crisp CAD Dimension Callout Lines
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const dW1 = project(-hx, -gravelH - 0.02, hz + 0.36, activeYaw, cam.pitch, cx, cy, scale);
+        const dW2 = project( hx, -gravelH - 0.02, hz + 0.36, activeYaw, cam.pitch, cx, cy, scale);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(dW1.x, dW1.y); ctx.lineTo(dW2.x, dW2.y); ctx.stroke();
+        const midW = { x: (dW1.x + dW2.x) / 2, y: (dW1.y + dW2.y) / 2 + 12 };
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(state.width + ' ft Width', midW.x, midW.y);
+
+        const dL1 = project(hx + 0.36, -gravelH - 0.02, -hz, activeYaw, cam.pitch, cx, cy, scale);
+        const dL2 = project(hx + 0.36, -gravelH - 0.02,  hz, activeYaw, cam.pitch, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(dL1.x, dL1.y); ctx.lineTo(dL2.x, dL2.y); ctx.stroke();
+        const midL = { x: (dL1.x + dL2.x) / 2 + 16, y: (dL1.y + dL2.y) / 2 + 10 };
+        ctx.fillText(state.length + ' ft Len', midL.x, midL.y);
+
+        const dT1 = project(-hx - 0.24, 0, hz, activeYaw, cam.pitch, cx, cy, scale);
+        const dT2 = project(-hx - 0.24, slabH, hz, activeYaw, cam.pitch, cx, cy, scale);
+        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(dT1.x, dT1.y); ctx.lineTo(dT2.x, dT2.y); ctx.stroke();
+        ctx.fillStyle = '#f9fafb';
+        ctx.fillText(state.thick.toFixed(1) + '"', dT1.x - 20, (dT1.y + dT2.y) / 2);
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      computeSpec();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>
