@@ -2076,37 +2076,44 @@
           }
 
           if (state.preset === 'patio') {
-            // Architectural Cedar Deck Threshold + Illuminated Patio Steps + Mullioned Glass Wall (-Z)
-            const landing = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.72, 0.36, 0.52), cedarMat);
-            landing.position.set(0, 0.34, -sz / 2 - 0.16);
+            // Architectural Cedar Deck Threshold + Raised Walkout Concrete Step onto Slab + Glowing Mullioned Doors (-Z)
+            const patioDeckTop = pitDepth + gravelH + slabH;
+            const landing = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.78, 0.36, 0.56), cedarMat);
+            landing.position.set(0, patioDeckTop + 0.24, -sz / 2 - 0.12);
             landing.castShadow = true; landing.receiveShadow = true;
             siteGroup.add(landing);
 
-            const step1 = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.62, 0.18, 0.42), curbMat);
-            step1.position.set(0, 0.18, -sz / 2 + 0.16);
+            const step1 = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.64, 0.22, 0.48), curbMat);
+            step1.position.set(0, patioDeckTop + 0.09, -sz / 2 + 0.24);
             step1.castShadow = true; step1.receiveShadow = true;
             siteGroup.add(step1);
 
-            const stepLight = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.58, 0.025, 0.03), windowGlowMat);
-            stepLight.position.set(0, 0.27, -sz / 2 + 0.36);
+            const stepLight = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.6, 0.028, 0.03), windowGlowMat);
+            stepLight.position.set(0, patioDeckTop + 0.2, -sz / 2 + 0.47);
             siteGroup.add(stepLight);
 
-            const wallBacking = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.9, 1.55, 0.28), houseMat);
-            wallBacking.position.set(0, 0.78, -sz / 2 - 0.56);
+            const wallBacking = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.9, 1.7, 0.3), houseMat);
+            wallBacking.position.set(0, patioDeckTop + 0.85, -sz / 2 - 0.52);
             wallBacking.castShadow = true;
             siteGroup.add(wallBacking);
 
-            const glassGlow = new THREE.MeshBasicMaterial({ color: 0xf0a85a, transparent: true, opacity: 0.72 });
+            const glassGlow = new THREE.MeshStandardMaterial({
+              color: 0xffd59e,
+              emissive: 0xe68a2e,
+              emissiveIntensity: 0.85,
+              roughness: 0.12,
+              metalness: 0.2
+            });
             const paneW = (sx * 0.76) / 3;
             for (let g = 0; g < 3; g++) {
               const gx = -sx * 0.38 + paneW * (g + 0.5);
-              const pane = new THREE.Mesh(new THREE.BoxGeometry(paneW - 0.08, 1.05, 0.04), glassGlow);
-              pane.position.set(gx, 0.86, -sz / 2 - 0.4);
+              const pane = new THREE.Mesh(new THREE.BoxGeometry(paneW - 0.09, 1.15, 0.05), glassGlow);
+              pane.position.set(gx, patioDeckTop + 0.98, -sz / 2 - 0.35);
               siteGroup.add(pane);
             }
 
-            const soffit = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.96, 0.08, 0.46), cedarMat);
-            soffit.position.set(0, 1.54, -sz / 2 - 0.48);
+            const soffit = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.96, 0.09, 0.52), cedarMat);
+            soffit.position.set(0, patioDeckTop + 1.68, -sz / 2 - 0.44);
             soffit.castShadow = true;
             siteGroup.add(soffit);
           }
@@ -2373,9 +2380,9 @@
           renderer.render(scene, camera);
 
           const isSmall = container.clientWidth < 540;
-          placePin(pinSlab, new THREE.Vector3(-markers.sx * 0.28, 0.18 + markers.gravelH + markers.slabH + slabGroup.position.y + 0.08, -markers.sz * 0.22), !isSmall);
-          placePin(pinRebar, new THREE.Vector3(-markers.sx * 0.54, 0.18 + markers.gravelH + markers.slabH * 0.45 + rebarGroup.position.y + 0.06, markers.sz * 0.42), !isSmall && state.rebar && ex > 0.15);
-          placePin(pinGravel, new THREE.Vector3(markers.sx * 0.54, 0.18 + markers.gravelH * 0.65, markers.sz * 0.42), !isSmall && state.gravel && ex > 0.15);
+          placePin(pinSlab, new THREE.Vector3(-markers.sx * 0.18, 0.18 + markers.gravelH + markers.slabH + slabGroup.position.y + 0.08, 0), !isSmall);
+          placePin(pinRebar, new THREE.Vector3(markers.sx * 0.26, 0.18 + markers.gravelH + markers.slabH * 0.45 + rebarGroup.position.y + 0.05, 0), !isSmall && state.rebar && ex > 0.15);
+          placePin(pinGravel, new THREE.Vector3(-markers.sx * 0.22, 0.18 + markers.gravelH * 0.5, 0.3), !isSmall && state.gravel && ex > 0.15);
         }
         tick();
       }
